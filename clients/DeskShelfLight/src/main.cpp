@@ -7,6 +7,12 @@
 
 #include "config.h"
 
+#define MODE_STATIC 0
+#define MODE_RAINBOW 1
+#define MODE_THEATRE 2
+#define MODE_BREATH 3
+#define MODE_CRAWL 4
+
 #define HOST_HOMEIOT "http://homeiot/captor/"
 // #define __DEBUG__
 
@@ -19,7 +25,7 @@ Adafruit_NeoPixel strip = Adafruit_NeoPixel(LED_LEN, LED_PIN, NEO_GRB + NEO_KHZ8
 boolean state = false;
 uint32_t color = 0xFFFFFFFF;
 uint32_t color2 = 0xFFFFFFFF;
-String mode = "static";
+uint8_t mode = MODE_STATIC;
 
 void initWifi() {
 	WiFi.disconnect(true);
@@ -76,7 +82,16 @@ void receiveCaptorValue() {
 	} else if (captor == CAPTOR_HSV_2) {
 		color2 = strtoul(value.c_str(), NULL, 16);
 	} else if (captor == CAPTOR_MODE) {
-		mode = value;
+		if (strcmp(value.c_str(), "rainbow") == 0)
+			mode = MODE_RAINBOW;
+		else if (strcmp(value.c_str(), "theatre") == 0)
+			mode = MODE_THEATRE;
+		else if (strcmp(value.c_str(), "breath") == 0)
+			mode = MODE_BREATH;
+		else if (strcmp(value.c_str(), "crawl") == 0)
+			mode = MODE_CRAWL;
+		else
+			mode = MODE_STATIC;	
 	}
 	server.send(200, "text/plain", "OK");
 }
@@ -109,15 +124,20 @@ void loop() {
 	server.handleClient();
 	if (state) {
 		strip.begin();
-		if (mode.equalsIgnoreCase(F("rainbow"))) {
+		switch (mode) {
+		case MODE_RAINBOW: {
 			uint32_t c = strip.ColorHSV(map(step % RAINBOW_SPEED, 0, RAINBOW_SPEED, 0, 65535), 0xFF, color & 0xFF);
 			strip.fill(c);
-		} else if (mode.equalsIgnoreCase(F("theatre"))) {
+			break;
+		}
+		case MODE_THEATRE: {
 			for (uint8_t led = 0; led < strip.numPixels(); led++) {
 				uint16_t c = (map(led, 0, strip.numPixels(), 0, THEATRE_SPEED) + step) % THEATRE_SPEED;
 				strip.setPixelColor(led, strip.ColorHSV(map(c, 0, THEATRE_SPEED, 0, 65535), 0xFF, color & 0xFF));
 			}
-		} else if (mode.equalsIgnoreCase(F("breath"))) {
+			break;
+		}
+		case MODE_BREATH: {
 			uint16_t hue = 0;
 			uint8_t sat = 0;
 			uint8_t val = 0;
@@ -132,7 +152,9 @@ void loop() {
 				val = map(v, BREATH_SPEED, BREATH_SPEED * 2, color2 & 0xFF, color & 0xFF);
 			}
 			strip.fill(strip.ColorHSV(hue & 0xFFFF, sat & 0xFF, val & 0xFF));
-		} else if (mode.equalsIgnoreCase(F("crawl"))) {
+			break;
+		}
+		case MODE_CRAWL: {
 			for (uint8_t led = 0; led < strip.numPixels(); led++) {
 				uint16_t v = (step / CRAWL_SPEED + strip.numPixels() - led) % CRAWL_LEN;
 				uint16_t hue = map(v, 0, CRAWL_LEN, color >> 16 & 0xFFFF, color2 >> 16 & 0xFFFF);
@@ -140,8 +162,13 @@ void loop() {
 				uint8_t val = map(v, 0, CRAWL_LEN, color & 0xFF, color2 & 0xFF);
 				strip.setPixelColor(led, strip.ColorHSV(hue, sat, val));
 			}
-		} else {
+			break;
+		}
+		case MODE_STATIC:
+		default: {
 			strip.fill(strip.ColorHSV(color >> 16 & 0xFFFF, color >> 8 & 0xFF, color & 0xFF));
+			break;
+		}
 		}
 		strip.show();
 	} else {
