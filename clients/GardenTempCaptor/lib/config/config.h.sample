@@ -1,0 +1,6 @@
+
+#define SSID_NAME "<SSID>"
+#define SSID_PASS "<PASS_WIFI>"
+#define HOST_NAME "<HOSTNAME>"
+
+#define CAPTOR 000

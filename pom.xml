@@ -6,9 +6,15 @@
 	<name>HomeIOT</name>
 	<packaging>war</packaging>
 	<version>1.0-SNAPSHOT</version>
+	<description>Projet en Tomcat 11</description>
 
 	<properties>
-		<version.spring>6.0.11</version.spring>
+		<lombock.version>1.18.38</lombock.version>
+		<spring.version>7.0.11</spring.version>
+		<servlet-api.version>6.0.0</servlet-api.version>
+		<jsp-api.version>4.0.0</jsp-api.version>
+		<jstl.version>3.0.1</jstl.version>
+		<jstl-api.version>3.0.2</jstl-api.version>
 	</properties>
 
 	<build>
@@ -23,7 +29,7 @@
 						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-							<version>1.18.28</version>
+							<version>${lombock.version}</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
@@ -119,29 +125,29 @@
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-webmvc</artifactId>
-			<version>${version.spring}</version>
+			<version>${spring.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
 			<artifactId>jakarta.servlet-api</artifactId>
-			<version>5.0.0</version>
+			<version>${servlet-api.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.servlet.jsp</groupId>
 			<artifactId>jakarta.servlet.jsp-api</artifactId>
-			<version>3.0.0</version>
+			<version>${jsp-api.version}</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.servlet.jsp.jstl</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-			<version>3.0.0</version>
+			<version>${jstl-api.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.glassfish.web</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
-			<version>3.0.0</version>
+			<version>${jstl.version}</version>
 			<!--			<scope>provided</scope>-->
 		</dependency>
 
@@ -155,7 +161,7 @@
 		<dependency>
 			<groupId>org.mybatis</groupId>
 			<artifactId>mybatis</artifactId>
-			<version>3.5.13</version>
+			<version>3.5.19</version>
 		</dependency>
 		<dependency>
 			<groupId>mysql</groupId>
@@ -173,21 +179,9 @@
 
 		<!-- Spec -->
 		<dependency>
-			<groupId>jakarta.servlet</groupId>
-			<artifactId>jakarta.servlet-api</artifactId>
-			<version>5.0.0</version>
-			<scope>provided</scope>
-		</dependency>
-		<dependency>
-			<groupId>javax.servlet.jsp</groupId>
-			<artifactId>javax.servlet.jsp-api</artifactId>
-			<version>2.3.3</version>
-			<scope>provided</scope>
-		</dependency>
-		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.28</version>
+			<version>${lombock.version}</version>
 			<scope>provided</scope>
 		</dependency>
 
