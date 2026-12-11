@@ -56,15 +56,27 @@ public enum ChartDescription {
 							.build(),
 					ChartLineDescription
 							.builder()
+							.title("Water")
+							.source(dao -> dao.readCurrentDay(115))
+							.color("#00AAAA")
+							.build(),
+					ChartLineDescription
+							.builder()
+							.title("Case")
+							.source(dao -> dao.readCurrentDay(116))
+							.color("#AAAA00")
+							.build(),
+					ChartLineDescription
+							.builder()
 							.title("GPU Edge")
 							.source(dao -> dao.readCurrentDay(110))
-							.color("#AA0000")
+							.color("#AA00AA")
 							.build(),
 					ChartLineDescription
 							.builder()
 							.title("GPU Junction")
 							.source(dao -> dao.readCurrentDay(114))
-							.color("#AA00AA")
+							.color("#AA0000")
 							.build(),
 					ChartLineDescription
 							.builder()
