@@ -90,7 +90,6 @@ void readTemperature() {
 	#endif
 	}
 
-
 }
 
 void setup() {

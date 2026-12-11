@@ -142,7 +142,7 @@ public enum ChartDescription {
 					ChartLineDescription
 							.builder()
 							.title("Hum. Hier")
-							.source(dao -> dao.readYesterday(102))
+							.source(dao -> dao.readYesterday(103))
 							.color("#0000AA")
 							.build()),
 			ChartAxeX.Hours),
