@@ -11,9 +11,14 @@ import java.net.URL;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import home.iot.deprecated.Consts;
+import home.iot.deprecated.LmSensor;
+import home.iot.reader.LmSensorReader;
+
 public class AverageCaptor {
 	private BigDecimal cpuTemp = BigDecimal.ZERO;
-	private BigDecimal gpuTemp = BigDecimal.ZERO;
+	private BigDecimal gpuJunctionTemp = BigDecimal.ZERO;
+	private BigDecimal gpuEdgeTemp = BigDecimal.ZERO;
 	private BigDecimal nvmeTemp = BigDecimal.ZERO;
 
 	private int countTemp = 0;
@@ -37,20 +42,25 @@ public class AverageCaptor {
 	}
 
 	private void read() {
-		String value = reader.read(Consts.COMMAND_CPU, Consts.CPU_TCTL);
+
+		String value = reader.read(LmSensor.CPU);
 		if (value != null) {
 			cpuTemp = cpuTemp.add(new BigDecimal(value));
 		}
-		value = reader.read(Consts.COMMAND_GPU, Consts.GPU_JUNCTION);
+		value = reader.read(LmSensor.GPU_JUNCTION);
 		if (value != null) {
-			gpuTemp = gpuTemp.add(new BigDecimal(value));
+			gpuJunctionTemp = gpuJunctionTemp.add(new BigDecimal(value));
 		}
-		value = reader.read(Consts.COMMAND_NVME, Consts.COMPOSITE);
+		value = reader.read(LmSensor.GPU_EDGE);
+		if (value != null) {
+			gpuEdgeTemp = gpuEdgeTemp.add(new BigDecimal(value));
+		}
+		value = reader.read(LmSensor.NVME);
 		if (value != null) {
 			nvmeTemp = nvmeTemp.add(new BigDecimal(value));
 		}
 		System.out.println(
-				countTemp + " cpu " + cpuTemp + " gpu " + gpuTemp + " nvme " + nvmeTemp);
+				countTemp + " cpu " + cpuTemp + " gpu " + gpuEdgeTemp + "/" + gpuJunctionTemp + " nvme " + nvmeTemp);
 		countTemp++;
 	}
 
@@ -58,13 +68,16 @@ public class AverageCaptor {
 		if (countTemp > 0) {
 			try {
 				String cpu = cpuTemp.divide(BigDecimal.valueOf(countTemp), 1, RoundingMode.UP).toString();
-				String gpu = gpuTemp.divide(BigDecimal.valueOf(countTemp), 1, RoundingMode.UP).toString();
+				String gpuEdge = gpuEdgeTemp.divide(BigDecimal.valueOf(countTemp), 1, RoundingMode.UP).toString();
+				String gpuJunction = gpuJunctionTemp.divide(BigDecimal.valueOf(countTemp), 1, RoundingMode.UP).toString();
 				String nvme0 = nvmeTemp.divide(BigDecimal.valueOf(countTemp), 1, RoundingMode.UP).toString();
-				send(Consts.CPU_CAPTOR, cpu);
-				send(Consts.GPU_CAPTOR, gpu);
-				send(Consts.NVME_CAPTOR, nvme0);
+				send(LmSensor.CPU.getCaptor(), cpu);
+				send(LmSensor.GPU_EDGE.getCaptor(), gpuEdge);
+				send(LmSensor.GPU_JUNCTION.getCaptor(), gpuJunction);
+				send(LmSensor.NVME.getCaptor(), nvme0);
 				cpuTemp = BigDecimal.ZERO;
-				gpuTemp = BigDecimal.ZERO;
+				gpuEdgeTemp = BigDecimal.ZERO;
+				gpuJunctionTemp = BigDecimal.ZERO;
 				nvmeTemp = BigDecimal.ZERO;
 				countTemp = 0;
 			} catch (IOException e) {

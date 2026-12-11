@@ -1,4 +1,4 @@
-package home.iot;
+package home.iot.deprecated;
 
 import java.util.regex.Pattern;
 

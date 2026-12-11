@@ -1,6 +1,8 @@
 package home.iot;
 
 public enum Mode {
-	RAW, AVERAGE
+	RAW,
+	@Deprecated
+	AVERAGE
 
 }
