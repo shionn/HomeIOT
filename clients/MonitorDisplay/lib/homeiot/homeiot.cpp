@@ -45,3 +45,26 @@ float_t HomeIot::getHaF(String captor, String attr) {
 	}
 	return r;
 };
+
+float_t HomeIot::getCaptorDayMaxF(uint16_t captor) {
+	float_t r = 0;
+	if (http.begin(client, HOST_CAPTOR_TODAY_MAX + String(captor))) {
+		if (http.GET() == 202) {
+			r = http.getString().toFloat();
+		}
+		http.end();
+	}
+	return r;
+};
+
+float_t HomeIot::getCaptorDayMinF(uint16_t captor) {
+	float_t r = 0;
+	if (http.begin(client, HOST_CAPTOR_TODAY_MIN + String(captor))) {
+		if (http.GET() == 202) {
+			r = http.getString().toFloat();
+		}
+		http.end();
+	}
+	return r;
+};
+

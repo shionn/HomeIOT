@@ -22,6 +22,7 @@ public:
 
 private:
 	void drawTempBar(uint16_t y, String text, float_t value, uint16_t min, uint16_t max);
+	void drawTempBar(uint16_t y, String text, float_t value, float_t value_min, float_t value_max, uint16_t min, uint16_t max);
 	void drawElecBar(uint16_t y, String text, float_t value, float_t min, float_t max);
 };
 
