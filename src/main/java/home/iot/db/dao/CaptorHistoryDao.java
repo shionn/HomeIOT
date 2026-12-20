@@ -21,6 +21,9 @@ public interface CaptorHistoryDao {
 	@Select("SELECT value FROM captor_value_day WHERE captor = #{id} AND type = 'max' AND DATE(date_c) = CURRENT_DATE")
 	CaptorValue readMax(int id);
 
+	@Select("SELECT value FROM captor_value_day WHERE captor = #{id} AND type = 'min' AND DATE(date_c) = CURRENT_DATE")
+	CaptorValue readMin(int id);
+
 	@Select("SELECT * FROM captor_value_today WHERE captor = #{id} AND DATE(date) = CURRENT_DATE ORDER BY date ASC")
 	List<CaptorValue> readCurrentDay(int id);
 

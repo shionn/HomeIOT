@@ -55,6 +55,9 @@ bool Dashboard::update() {
 		lastUpdated = millis();
 		this->office = iot->getCaptorF(100);
 		this->bedroom = iot->getCaptorF(101);
+		this->garden = iot->getCaptorF(102);
+		this->gardenMax = iot->getCaptorDayMaxF(102);
+		this->gardenMin = iot->getCaptorDayMinF(102);
 		this->elec_consso = iot->getHaF("sensor.envoy_122333059807_consommation_electrique_actuelle");
 		this->elec_prod = iot->getHaF("sensor.envoy_122333059807_production_d_electricite_actuelle");
 		this->exterior = iot->getHaF("weather.forecast_maison", "temperature");

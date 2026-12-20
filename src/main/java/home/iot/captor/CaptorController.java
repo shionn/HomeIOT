@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import home.iot.captor.subscription.SubscriptionNotifier;
 import home.iot.db.dao.CaptorDao;
+import home.iot.db.dao.CaptorHistoryDao;
 import home.iot.db.dao.CaptorSubscriptionDao;
 import home.iot.db.dbo.CaptorSubscription;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,6 +51,20 @@ public class CaptorController {
 	@ResponseStatus(value = HttpStatus.ACCEPTED)
 	public String read(@PathVariable("id") int id) {
 		return session.getMapper(CaptorDao.class).read(id).getLastValue();
+	}
+
+	@GetMapping(path = "/captor/today/max/{id}")
+	@ResponseBody
+	@ResponseStatus(value = HttpStatus.ACCEPTED)
+	public String readTodayMax(@PathVariable("id") int id) {
+		return session.getMapper(CaptorHistoryDao.class).readMax(id).getValue();
+	}
+
+	@GetMapping(path = "/captor/today/min/{id}")
+	@ResponseBody
+	@ResponseStatus(value = HttpStatus.ACCEPTED)
+	public String readTodayMin(@PathVariable("id") int id) {
+		return session.getMapper(CaptorHistoryDao.class).readMin(id).getValue();
 	}
 
 	@PostMapping(path = "/captor/{id}/register")

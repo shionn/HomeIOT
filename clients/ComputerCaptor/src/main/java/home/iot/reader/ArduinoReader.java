@@ -31,23 +31,27 @@ public class ArduinoReader implements Runnable {
 	public void run() {
 		while (true) {
 			SerialPort port = nextOpenPort(captors.get(0).getPort());
-			try (BufferedReader reader = new BufferedReader(
-					new InputStreamReader(port.getInputStream(), StandardCharsets.UTF_8))) {
-				String line;
-				while ((line = reader.readLine()) != null) {
-					for (Captor captor : captors) {
-						Matcher m = captor.getSensor().matcher(line);
-						if (m.find()) {
-							values.put(captor.getId(), m.group(1));
+			if (port != null) {
+				try (BufferedReader reader = new BufferedReader(
+						new InputStreamReader(port.getInputStream(), StandardCharsets.UTF_8))) {
+					String line;
+					while ((line = reader.readLine()) != null) {
+						for (Captor captor : captors) {
+							Matcher m = captor.getSensor().matcher(line);
+							if (m.find()) {
+								values.put(captor.getId(), m.group(1));
+							}
 						}
 					}
+				} catch (IOException e) {
+					e.printStackTrace();
+				} finally {
+					port.removeDataListener();
+					port.closePort();
 				}
-			} catch (IOException e) {
-				e.printStackTrace();
-				port.closePort();
 			}
 			try {
-				TimeUnit.SECONDS.sleep(1);
+				TimeUnit.SECONDS.sleep(5);
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
@@ -55,12 +59,21 @@ public class ArduinoReader implements Runnable {
 	}
 
 	private SerialPort nextOpenPort(String port) {
-		SerialPort p = SerialPort.getCommPort(port);
-		p.setBaudRate(115200);
-		p.setFlowControl(SerialPort.FLOW_CONTROL_DISABLED);
-		p.setComPortTimeouts(SerialPort.TIMEOUT_READ_BLOCKING, 3600, 0);
-		p.openPort();
-		return p;
+		for (SerialPort p : SerialPort.getCommPorts()) {
+			if (p.getDescriptivePortName().equals(port)) {
+				p.setBaudRate(115200);
+				p.setFlowControl(SerialPort.FLOW_CONTROL_DISABLED);
+				p.setComPortTimeouts(SerialPort.TIMEOUT_READ_BLOCKING, 3600, 0);
+				if (p.openPort()) {
+					return p;
+				} else {
+					System.out.println("Can not open " + p.getSystemPortName());
+					System.out.println("Last error code " + p.getLastErrorCode());
+				}
+			}
+		}
+		System.out.println("Can not find port " + port);
+		return null;
 	}
 
 	public String read(Captor captor) {

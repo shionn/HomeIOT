@@ -9,9 +9,10 @@ class Dashboard {
 private:
 	Display* display;
 	HomeIot* iot;
-	float_t office, bedroom, exterior;
+	float_t office, bedroom, exterior, garden, gardenMax, gardenMin;
 	float_t elec_prod, elec_consso;
 	long lastUpdated = 0;
+
 public:
 	Dashboard(Display* display, HomeIot* iot);
 	void draw();
